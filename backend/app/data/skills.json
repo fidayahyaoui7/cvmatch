@@ -1,7 +1,22 @@
 ﻿{
   "python": ["python"],
+  "java": ["java"],
   "sql": ["sql"],
-  "docker": ["docker"],
   "javascript": ["javascript", "js"],
-  "machine learning": ["machine learning", "ml", "apprentissage automatique"]
+  "flutter": ["flutter"],
+  "dart": ["dart"],
+  "fastapi": ["fastapi"],
+  "angular": ["angular"],
+  "spring boot": ["spring boot", "springboot"],
+  "docker": ["docker"],
+  "kubernetes": ["kubernetes", "k8s"],
+  "git": ["git", "github"],
+  "aws": ["aws"],
+  "spark": ["spark", "pyspark"],
+  "hadoop": ["hadoop"],
+  "power bi": ["power bi", "powerbi"],
+  "machine learning": ["machine learning", "ml", "apprentissage automatique"],
+  "deep learning": ["deep learning", "apprentissage profond"],
+  "nlp": ["nlp", "traitement automatique du langage"],
+  "llm": ["llm"]
 }
