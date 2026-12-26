@@ -17,9 +17,16 @@ class ApiService {
     final res = await _dio.post('/upload', data: form);
     return Map<String, dynamic>.from(res.data);
   }
-    Future<Map<String, dynamic>> match(String cvId, String offer) async {
+
+  Future<Map<String, dynamic>> match(String cvId, String offer) async {
     final res =
         await _dio.post('/match', data: {'cv_id': cvId, 'offer_text': offer});
+    return Map<String, dynamic>.from(res.data);
+  }
+
+  Future<Map<String, dynamic>> advice(String cvId, String offer) async {
+    final res =
+        await _dio.post('/advice', data: {'cv_id': cvId, 'offer_text': offer});
     return Map<String, dynamic>.from(res.data);
   }
 }
