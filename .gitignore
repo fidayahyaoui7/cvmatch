@@ -2,3 +2,8 @@ __pycache__/
 .venv/
 .env
 *.pdf
+/data/
+/backend/data/
+*.db
+.coverage
+.pytest_cache/

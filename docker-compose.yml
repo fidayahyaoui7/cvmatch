@@ -1,0 +1,29 @@
+# Lancer tout le backend :  docker compose up --build
+# Puis ouvrir http://localhost:8000/docs
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cvmatch
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cvmatch}
+      POSTGRES_DB: cvmatch
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cvmatch"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql+psycopg://cvmatch:${DB_PASSWORD:-cvmatch}@db:5432/cvmatch
+      LLM_URL: ${LLM_URL:-https://api.groq.com/openai/v1}
+      LLM_KEY: ${LLM_KEY:-}          # vide = mode degrade (dictionnaire, conseils par regles)
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
+    restart: unless-stopped
+
+volumes:
+  pgdata:
