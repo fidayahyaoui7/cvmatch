@@ -9,14 +9,14 @@ class AnalysisProvider extends ChangeNotifier {
   List<String> cvSkills = [];
 
   Future<void> pickCv() async {
-    final r = await FilePicker.platform
-        .pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
-    if (r == null) return; // l'utilisateur a annulé
+    final file = await FilePicker.pickFile(
+        type: FileType.custom, allowedExtensions: ['pdf']);
+    if (file == null) return; // l'utilisateur a annulé
     _start();
     try {
-      final data = await _api.uploadCv(r.files.single);
+      final data = await _api.uploadCv(file);
       cvId = data['cv_id'];
-      fileName = r.files.single.name;
+      fileName = file.name;
       cvSkills =
           (data['skills'] as List).map((s) => s['name'] as String).toList();
     } catch (e) {
