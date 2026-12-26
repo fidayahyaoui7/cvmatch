@@ -1,22 +1,318 @@
-﻿{
-  "python": ["python"],
-  "java": ["java"],
-  "sql": ["sql"],
-  "javascript": ["javascript", "js"],
-  "flutter": ["flutter"],
-  "dart": ["dart"],
-  "fastapi": ["fastapi"],
-  "angular": ["angular"],
-  "spring boot": ["spring boot", "springboot"],
-  "docker": ["docker"],
-  "kubernetes": ["kubernetes", "k8s"],
-  "git": ["git", "github"],
-  "aws": ["aws"],
-  "spark": ["spark", "pyspark"],
-  "hadoop": ["hadoop"],
-  "power bi": ["power bi", "powerbi"],
-  "machine learning": ["machine learning", "ml", "apprentissage automatique"],
-  "deep learning": ["deep learning", "apprentissage profond"],
-  "nlp": ["nlp", "traitement automatique du langage"],
-  "llm": ["llm"]
+{
+ "python": [
+  "python"
+ ],
+ "java": [
+  "java"
+ ],
+ "javascript": [
+  "javascript",
+  "js",
+  "ecmascript"
+ ],
+ "typescript": [
+  "typescript"
+ ],
+ "dart": [
+  "dart"
+ ],
+ "kotlin": [
+  "kotlin"
+ ],
+ "swift": [
+  "swift"
+ ],
+ "c++": [
+  "c++"
+ ],
+ "c#": [
+  "c#",
+  "csharp"
+ ],
+ "php": [
+  "php"
+ ],
+ "ruby": [
+  "ruby"
+ ],
+ "golang": [
+  "golang"
+ ],
+ "rust": [
+  "rust"
+ ],
+ "scala": [
+  "scala"
+ ],
+ "bash": [
+  "bash",
+  "shell script"
+ ],
+ "matlab": [
+  "matlab"
+ ],
+ "sql": [
+  "sql"
+ ],
+ "html": [
+  "html",
+  "html5"
+ ],
+ "css": [
+  "css",
+  "css3"
+ ],
+ "flutter": [
+  "flutter"
+ ],
+ "react": [
+  "react",
+  "reactjs",
+  "react.js"
+ ],
+ "react native": [
+  "react native"
+ ],
+ "angular": [
+  "angular"
+ ],
+ "vue": [
+  "vue",
+  "vue.js",
+  "vuejs"
+ ],
+ "node.js": [
+  "node.js",
+  "nodejs",
+  "node js"
+ ],
+ "express": [
+  "express.js",
+  "expressjs"
+ ],
+ "fastapi": [
+  "fastapi"
+ ],
+ "flask": [
+  "flask"
+ ],
+ "django": [
+  "django"
+ ],
+ "spring boot": [
+  "spring boot",
+  "springboot"
+ ],
+ "laravel": [
+  "laravel"
+ ],
+ "symfony": [
+  "symfony"
+ ],
+ "android": [
+  "android"
+ ],
+ "ios": [
+  "ios"
+ ],
+ "rest api": [
+  "rest api",
+  "api rest",
+  "restful"
+ ],
+ "graphql": [
+  "graphql"
+ ],
+ "tailwind": [
+  "tailwind",
+  "tailwindcss"
+ ],
+ "bootstrap": [
+  "bootstrap"
+ ],
+ "machine learning": [
+  "machine learning",
+  "ml",
+  "apprentissage automatique"
+ ],
+ "deep learning": [
+  "deep learning",
+  "apprentissage profond"
+ ],
+ "nlp": [
+  "nlp",
+  "traitement automatique du langage"
+ ],
+ "llm": [
+  "llm",
+  "large language model"
+ ],
+ "tensorflow": [
+  "tensorflow"
+ ],
+ "pytorch": [
+  "pytorch"
+ ],
+ "scikit-learn": [
+  "scikit-learn",
+  "sklearn"
+ ],
+ "pandas": [
+  "pandas"
+ ],
+ "numpy": [
+  "numpy"
+ ],
+ "spark": [
+  "spark",
+  "pyspark"
+ ],
+ "hadoop": [
+  "hadoop"
+ ],
+ "airflow": [
+  "airflow"
+ ],
+ "kafka": [
+  "kafka"
+ ],
+ "power bi": [
+  "power bi",
+  "powerbi"
+ ],
+ "data analysis": [
+  "data analysis",
+  "analyse de donnees",
+  "analyse de données"
+ ],
+ "etl": [
+  "etl"
+ ],
+ "computer vision": [
+  "computer vision",
+  "vision par ordinateur"
+ ],
+ "opencv": [
+  "opencv"
+ ],
+ "excel": [
+  "excel"
+ ],
+ "postgresql": [
+  "postgresql",
+  "postgres"
+ ],
+ "mysql": [
+  "mysql"
+ ],
+ "mongodb": [
+  "mongodb",
+  "mongo"
+ ],
+ "oracle": [
+  "oracle"
+ ],
+ "sqlite": [
+  "sqlite"
+ ],
+ "redis": [
+  "redis"
+ ],
+ "elasticsearch": [
+  "elasticsearch"
+ ],
+ "firebase": [
+  "firebase"
+ ],
+ "sql server": [
+  "sql server",
+  "sqlserver"
+ ],
+ "nosql": [
+  "nosql"
+ ],
+ "docker": [
+  "docker"
+ ],
+ "kubernetes": [
+  "kubernetes",
+  "k8s"
+ ],
+ "git": [
+  "git",
+  "github",
+  "gitlab"
+ ],
+ "ci/cd": [
+  "ci/cd",
+  "cicd",
+  "github actions",
+  "jenkins",
+  "gitlab ci"
+ ],
+ "aws": [
+  "aws",
+  "amazon web services"
+ ],
+ "azure": [
+  "azure"
+ ],
+ "gcp": [
+  "gcp",
+  "google cloud"
+ ],
+ "linux": [
+  "linux",
+  "ubuntu"
+ ],
+ "terraform": [
+  "terraform"
+ ],
+ "ansible": [
+  "ansible"
+ ],
+ "nginx": [
+  "nginx"
+ ],
+ "devops": [
+  "devops"
+ ],
+ "grafana": [
+  "grafana"
+ ],
+ "prometheus": [
+  "prometheus"
+ ],
+ "agile": [
+  "agile",
+  "scrum",
+  "kanban"
+ ],
+ "jira": [
+  "jira"
+ ],
+ "uml": [
+  "uml"
+ ],
+ "figma": [
+  "figma"
+ ],
+ "junit": [
+  "junit"
+ ],
+ "pytest": [
+  "pytest"
+ ],
+ "selenium": [
+  "selenium"
+ ],
+ "postman": [
+  "postman"
+ ],
+ "cybersecurity": [
+  "cybersecurity",
+  "cybersécurité",
+  "securite informatique",
+  "sécurité informatique"
+ ]
 }

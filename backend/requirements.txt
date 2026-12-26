@@ -1,3 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]
+python-multipart
+pdfplumber
+pydantic>=2
+sqlalchemy>=2
+httpx
+beautifulsoup4
+reportlab
+openai>=1.40
 sentence-transformers
-openai
+psycopg[binary]
 pytest
+pytest-cov
