@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../services/api_service.dart';
+import '../models/match_result.dart';
 
 class AnalysisProvider extends ChangeNotifier {
   final _api = ApiService();
   bool loading = false;
   String? error, cvId, fileName;
   List<String> cvSkills = [];
+  MatchResult? result; // ajouté
 
   Future<void> pickCv() async {
     final file = await FilePicker.pickFile(
@@ -21,6 +23,22 @@ class AnalysisProvider extends ChangeNotifier {
           (data['skills'] as List).map((s) => s['name'] as String).toList();
     } catch (e) {
       error = "Echec de l'import : $e";
+    }
+    _stop();
+  }
+
+  // ajouté
+  Future<void> analyze(String offer) async {
+    if (cvId == null) {
+      error = "Importez d'abord un CV";
+      notifyListeners();
+      return;
+    }
+    _start();
+    try {
+      result = MatchResult.fromJson(await _api.match(cvId!, offer));
+    } catch (e) {
+      error = 'Analyse impossible : $e';
     }
     _stop();
   }
