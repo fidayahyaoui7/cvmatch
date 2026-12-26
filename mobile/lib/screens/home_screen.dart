@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/analysis_provider.dart';
+import 'result_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -44,7 +45,15 @@ class _HomeScreenState extends State<HomeScreen> {
         FilledButton(
           onPressed: (p.loading || p.cvId == null)
               ? null
-              : () => p.analyze(_offer.text),
+              : () async {
+                  await p.analyze(_offer.text);
+                  if (p.result != null && context.mounted) {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ResultScreen()));
+                  }
+                },
           child: p.loading
               ? const SizedBox(
                   height: 20,
@@ -52,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2))
               : const Text('ANALYSER'),
         ),
-        if (p.result != null) Text('Score : ${p.result!.score}'),
         if (p.error != null)
           Text(p.error!, style: const TextStyle(color: Colors.red)),
       ]),
