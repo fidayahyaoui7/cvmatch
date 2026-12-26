@@ -11,7 +11,7 @@ class BreakdownBars extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(children: [
-              SizedBox(width: 110, child: Text(e.key)),
+              SizedBox(width: 120, child: Text(e.key, maxLines: 2, overflow: TextOverflow.ellipsis)),
               Expanded(
                 child: LinearProgressIndicator(
                     value: v / 100, minHeight: 10,
