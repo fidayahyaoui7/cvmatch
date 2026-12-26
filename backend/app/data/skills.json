@@ -1,0 +1,7 @@
+﻿{
+  "python": ["python"],
+  "sql": ["sql"],
+  "docker": ["docker"],
+  "javascript": ["javascript", "js"],
+  "machine learning": ["machine learning", "ml", "apprentissage automatique"]
+}
