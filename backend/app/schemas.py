@@ -25,6 +25,7 @@ class MatchRequest(BaseModel):
     cv_id: str
     offer_text: str = Field(min_length=40, max_length=20000,
                             description="Texte brut de l'offre")
+    offer_title: str = Field(default="", max_length=300)
 
 
 class OfferUrlRequest(BaseModel):
@@ -40,8 +41,9 @@ class OfferUrlResponse(BaseModel):
 class SkillGap(BaseModel):
     name: str
     importance: float                 # 0..1 selon la place dans l'offre
-    similarity: float
+    similarity: float                 # couverture 0..1 (0.4 = technologie proche)
     best_cv_match: Optional[str] = None
+    bonus: bool = False               # "serait un plus" dans l'offre
 
 
 class MatchResponse(BaseModel):
@@ -50,6 +52,9 @@ class MatchResponse(BaseModel):
     matched: List[str]
     missing: List[SkillGap]
     required: List[str]
+    via: Dict[str, str] = {}          # competence acquise -> competence du CV qui la prouve
+    bonus: List[str] = []
+    offer_title: str = ""
     degraded: bool = False
     analysis_id: Optional[str] = None
 
@@ -81,6 +86,26 @@ class HistoryDetail(BaseModel):
     offer_title: str
     match: MatchResponse
     advice: Optional[AdviceResponse] = None
+
+
+class Trend(BaseModel):
+    id: str
+    score: float
+    offer_title: str
+    created_at: str
+
+
+class MissingCount(BaseModel):
+    name: str
+    count: int                        # nombre d'offres qui la demandent
+
+
+class StatsResponse(BaseModel):
+    offers: int
+    average: float
+    best: float
+    trend: List[Trend]                # de la plus ancienne a la plus recente
+    top_missing: List[MissingCount]
 
 
 class CvItem(BaseModel):

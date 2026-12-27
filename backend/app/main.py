@@ -1,19 +1,22 @@
 """API CVMatch (FastAPI). Les routes valident, delèguent aux services, et ne contiennent pas d'IA."""
 import json
 import logging
+import os
 import re
+from collections import Counter
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config
-from app.db import CV, Analysis, CVSkill, User, get_db, init_db
+from app.db import CV, Analysis, CVSkill, JobOffer, User, get_db, init_db
 from app.schemas import (AdviceResponse, CvItem, HistoryDetail, HistoryItem, MatchRequest,
                          MatchResponse, OfferUrlRequest, OfferUrlResponse, Skill, SkillsUpdate,
-                         UploadResponse)
+                         MissingCount, StatsResponse, Trend, UploadResponse)
 from app.services import analysis_service as svc
 from app.services import llm_service, match_service, offer_service, pdf_service, report_service
 from app.services.privacy import anonymize
@@ -22,8 +25,6 @@ from app.services.skills_service import TAXO
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("cvmatch")
-
-import os
 
 general_limit = RateLimiter(int(os.environ.get("RATE_GENERAL", 120)))
 heavy_limit = RateLimiter(int(os.environ.get("RATE_HEAVY", 20)))        # routes qui appellent le LLM / le reseau
@@ -50,7 +51,10 @@ def current_user(x_device_id: str = Header(default="anonymous-user"),
         raise HTTPException(400, "Identifiant d'appareil invalide")
     if db.get(User, x_device_id) is None:
         db.add(User(id=x_device_id))
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:          # cree au meme instant par une autre requete
+            db.rollback()
     return x_device_id
 
 
@@ -111,8 +115,7 @@ def update_skills(cv_id: str, body: SkillsUpdate, user: str = Depends(current_us
     names = list(dict.fromkeys(llm_service.canonical(n) for n in body.skills if n.strip()))
     cv.skills = [CVSkill(name=n[:100], level=old[n].level if n in old else "confirmé",
                          evidence=old[n].evidence if n in old else None) for n in names]
-    for a in list(cv.analyses):          # les anciens scores ne sont plus valables
-        db.delete(a)
+    # L'historique est conserve : la prochaine analyse recalculera (empreinte des competences).
     db.commit()
     return to_skills(cv)
 
@@ -132,8 +135,8 @@ def offer_from_url(req: OfferUrlRequest, user: str = Depends(current_user)):
         raise HTTPException(422, str(e))
 
 
-def match_payload(result):
-    return MatchResponse(**{**result, "missing": result["missing"]})
+def match_payload(analysis: Analysis, result: dict):
+    return MatchResponse(**{**result, "analysis_id": analysis.id, "offer_title": analysis.offer.title})
 
 
 @app.post("/match", response_model=MatchResponse, dependencies=[Depends(heavy_limit)])
@@ -142,18 +145,17 @@ def match(req: MatchRequest, user: str = Depends(current_user), db: Session = De
     if not cv.skills:
         raise HTTPException(422, "Aucune compétence dans ce CV : ajoutez-en d'abord.")
     try:
-        analysis, result = svc.run_match(db, user, cv, req.offer_text)
+        analysis, result = svc.run_match(db, user, cv, req.offer_text, req.offer_title)
     except svc.AnalysisError as e:
         raise HTTPException(e.status, e.message)
-    result["analysis_id"] = analysis.id
-    return match_payload(result)
+    return match_payload(analysis, result)
 
 
 @app.post("/advice", response_model=AdviceResponse, dependencies=[Depends(heavy_limit)])
 def advice(req: MatchRequest, user: str = Depends(current_user), db: Session = Depends(get_db)):
     cv = get_cv(db, user, req.cv_id)
     try:
-        analysis, _ = svc.run_match(db, user, cv, req.offer_text)
+        analysis, _ = svc.run_match(db, user, cv, req.offer_text, req.offer_title)
     except svc.AnalysisError as e:
         raise HTTPException(e.status, e.message)
     return svc.run_advice(db, analysis, cv)
@@ -166,6 +168,25 @@ def get_analysis(db, user, analysis_id) -> Analysis:
     return a
 
 
+@app.get("/stats", response_model=StatsResponse)
+def stats(user: str = Depends(current_user), db: Session = Depends(get_db)):
+    """Tableau de bord : chaque offre compte une fois (sa derniere analyse)."""
+    rows = db.query(Analysis).filter_by(user_id=user).order_by(Analysis.created_at.desc()).all()
+    latest = {}
+    for a in rows:
+        latest.setdefault(a.offer_id, a)
+    items = list(latest.values())                       # de la plus recente a la plus ancienne
+    gaps = Counter(g["name"] for a in items for g in json.loads(a.result_json)["missing"])
+    scores = [a.score for a in items]
+    return StatsResponse(
+        offers=len(items),
+        average=round(sum(scores) / len(scores), 1) if scores else 0,
+        best=max(scores, default=0),
+        trend=[Trend(id=a.id, score=a.score, offer_title=a.offer.title, created_at=iso(a.created_at))
+               for a in reversed(items[:10])],
+        top_missing=[MissingCount(name=n, count=c) for n, c in gaps.most_common(5)])
+
+
 @app.get("/history", response_model=list[HistoryItem])
 def history(user: str = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.query(Analysis).filter_by(user_id=user).order_by(Analysis.created_at.desc()).limit(50)
@@ -175,9 +196,8 @@ def history(user: str = Depends(current_user), db: Session = Depends(get_db)):
 
 def detail(a: Analysis) -> HistoryDetail:
     result = json.loads(a.result_json)
-    result["analysis_id"] = a.id
     return HistoryDetail(id=a.id, created_at=iso(a.created_at), cv_filename=a.cv.filename,
-                         offer_title=a.offer.title, match=match_payload(result),
+                         offer_title=a.offer.title, match=match_payload(a, result),
                          advice=json.loads(a.advice_json) if a.advice_json else None)
 
 
@@ -205,7 +225,6 @@ def report(analysis_id: str, user: str = Depends(current_user), db: Session = De
 @app.delete("/me", status_code=204)
 def delete_me(user: str = Depends(current_user), db: Session = Depends(get_db)):
     """US9 : supprime l'utilisateur et toutes ses donnees (CV, offres, analyses)."""
-    from app.db import JobOffer
     for model in (Analysis, JobOffer):
         for row in db.query(model).filter_by(user_id=user).all():
             db.delete(row)

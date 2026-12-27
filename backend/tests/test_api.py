@@ -159,3 +159,39 @@ def test_limitation_debit(client):
         assert r.status_code == 429
     finally:
         heavy_limit.max = saved
+
+
+def test_modifier_competences_garde_l_historique(client, cv_id):
+    h = {"cv_id": cv_id, "offer_text": OFFRE, "offer_title": "Data Engineer chez X"}
+    first = client.post("/match", json=h, headers=H).json()
+    assert first["offer_title"]
+    client.put(f"/cv/{cv_id}/skills", json={"skills": ["python", "sql", "spark"]}, headers=H)
+    second = client.post("/match", json=h, headers=H).json()
+    assert second["analysis_id"] != first["analysis_id"]
+    assert client.get(f"/history/{first['analysis_id']}", headers=H).status_code == 200
+
+
+def test_statistiques(client, cv_id):
+    who = {"X-Device-Id": "device-stats-001"}
+    assert client.get("/stats", headers=who).json()["offers"] == 0
+    cv = client.post("/upload", files={"file": ("cv.pdf", CV_PDF, "application/pdf")}, headers=who).json()["cv_id"]
+    for offre in (OFFRE, "Poste backend : Python, Spark, Kubernetes. CDI a Tunis, equipe produit."):
+        assert client.post("/match", json={"cv_id": cv, "offer_text": offre}, headers=who).status_code == 200
+    d = client.get("/stats", headers=who).json()
+    assert d["offers"] == 2 and len(d["trend"]) == 2 and d["best"] >= d["average"] > 0
+    assert d["top_missing"][0] == {"name": "spark", "count": 2}
+
+
+def test_base_non_verrouillee_pendant_l_appel_llm(client, cv_id, monkeypatch):
+    from app.db import SessionLocal, User
+    from app.services import llm_service
+
+    def llm_lent(text):
+        with SessionLocal() as other:          # une autre requete doit pouvoir ecrire
+            other.add(User(id="pendant-llm-0001"))
+            other.commit()
+        return {"skills": [{"name": "python"}], "degraded": False}
+
+    monkeypatch.setattr(llm_service, "extract_detailed", llm_lent)
+    offre = "Offre inedite : developpeur Python pour une equipe produit a Sfax."
+    assert client.post("/match", json={"cv_id": cv_id, "offer_text": offre}, headers=H).status_code == 200
