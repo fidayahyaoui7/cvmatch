@@ -10,7 +10,7 @@ Lancer : `cd backend && pytest --cov=app -q`  (Flutter : `cd mobile && flutter t
 | `tests/conftest.py` | base temporaire, pas de LLM, embeddings désactivés, limites relevées |
 | `mobile/test/*.dart` | lecture des JSON (modèles) + construction des écrans Accueil et Résultat (onglets, bandeau dégradé) ; `flutter analyze` : 0 erreur |
 
-État mesuré : **40 tests verts, couverture ≈ 82 %** (seuil du dossier : 60 %).
+État mesuré : **54 tests verts, couverture ≈ 88 %** (seuil du dossier : 60 %).
 
 ## Ce que les tests ne couvrent pas
 - Le vrai modèle d'embeddings et le vrai LLM (réseau, non déterministe) → à vérifier manuellement avec une clé.

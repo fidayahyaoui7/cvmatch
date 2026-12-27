@@ -7,7 +7,7 @@
 | Limitation de débit par IP | `ratelimit.RateLimiter` : 120 req/min global, 20/min pour les routes coûteuses (LLM, réseau) | coût LLM, abus |
 | Anti-SSRF | `offer_service.check_public_url` | l'API ne doit pas servir à scanner le réseau interne |
 | Isolation par utilisateur | `get_cv`, `get_analysis` | 404 si la ressource n'est pas à soi |
-| Anonymisation | `privacy.anonymize` : email, téléphone (+216), liens LinkedIn/GitHub/GitLab | minimisation des données personnelles |
+| Anonymisation | `privacy.anonymize` : email, téléphone (international, France, Tunisie), liens LinkedIn/GitHub/GitLab | minimisation des données personnelles |
 | Pas de texte brut conservé | `upload_cv` stocke `anonymize(text)` | RGPD |
 | Suppression des données | `DELETE /me` | droit à l'effacement (US9) |
 | Conteneur non-root | `Dockerfile` (`USER cvmatch`) | limite les dégâts d'une faille |

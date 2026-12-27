@@ -23,4 +23,4 @@ Le mobile génère un identifiant aléatoire (stocké sur le téléphone) envoy�
 `build_report` échappe tout texte (`escape`) avant de l'insérer dans le PDF.
 
 ## Mobile
-Écran **Historique** (liste, tap = rouvrir, corbeille). Bouton « Copier le résumé » (presse-papiers). *L'export PDF existe côté API ; son téléchargement dans l'app est une amélioration future (nécessite un plugin de partage de fichiers).*
+Écran **Historique** (recherche, tri, tap = rouvrir, balayage = supprimer avec confirmation). Depuis un résultat : « Copier le résumé » et **export PDF**.

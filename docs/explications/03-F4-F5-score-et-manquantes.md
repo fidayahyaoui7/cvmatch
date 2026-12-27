@@ -1,31 +1,38 @@
 # F4 et F5 — Score de correspondance et compétences manquantes
 
-**Route** : `POST /match {cv_id, offer_text}` → `MatchResponse`.
-Fichiers : `services/match_service.py`, `services/analysis_service.py`.
+**Route** : `POST /match {cv_id, offer_text, offer_title?}` → `MatchResponse`.
+Fichiers : `services/match_service.py`, `services/analysis_service.py`, `data/relations.json`.
 
-## Idée
-Comparer des **sens**, pas des mots : `spark` est « proche » de `pyspark`. On encode chaque compétence en vecteur (embedding, modèle `paraphrase-multilingual-MiniLM-L12-v2`, FR+EN) et on mesure la **similarité cosinus**.
+## Idée : un score explicable
+Chaque point du score doit pouvoir être justifié. Pour chaque compétence demandée, on garde la meilleure preuve trouvée dans le CV :
 
-## `match_service.py`
-- `_get_model()` : charge le modèle **une seule fois**. S'il est indisponible (non installé, hors-ligne, `CVMATCH_EMBEDDINGS=off`) → `None` → **repli lexical**. L'app ne plante jamais.
-- `preload()` : appelé au démarrage de l'API (`lifespan`) pour que la 1re requête ne paie pas le chargement.
-- `_embed(model, words)` : encode **en lot** et met en **cache** chaque mot (avant : un `encode` par compétence, lent).
-- `_similarities(required, cv_skills)` : matrice [requise × CV]. Repli : `difflib` pondéré (0,6 max) sauf égalité exacte = 1.
-- `importance_of(rank, n)` : 1,0 pour la 1re compétence de l'offre, décroît linéairement jusqu'à 0,3 pour la dernière. *Hypothèse : une offre cite d'abord l'essentiel.*
-- `compute_match(cv_skills, offer_skills)` (offre **déjà triée** par importance) :
-  - compétence présente → couverture 1 ;
-  - sinon `couverture = clamp((sim − 0,40) / (0,75 − 0,40), 0, 1)` : sous 0,40 = 0, au-dessus de 0,75 = 1 ;
-  - **score = 100 × Σ(importance × couverture) / Σ importance** ;
-  - `matched` si sim ≥ 0,60, sinon `missing` avec `importance`, `similarity`, `best_cv_match` (la compétence du CV la plus proche, pour dire « vous avez X, proche de Y ») ;
-  - `breakdown` : même calcul **par domaine** (langages, devops…). Honnête : ce sont de vraies valeurs, pas des chiffres fixes.
+| Cas | Exemple (CV → offre) | Couverture |
+|---|---|---|
+| exacte | python → python | 100 % |
+| déduite (`implies`) | postgresql → sql, spring boot → java | 100 % |
+| proche (`related`) | mysql → postgresql | 40 % (reste dans « manquantes ») |
+| sans lien | java → javascript, sql → nosql | 0 % |
 
-## `analysis_service.py`
-- `offer_hash(text)` : empreinte SHA-256 du texte normalisé → reconnaît une offre déjà analysée.
-- `get_or_create_offer` : stocke l'offre (anonymisée) une fois.
-- `run_match` : **cache** — même CV + même offre = résultat immédiat sans LLM. Sinon : extraction → tri → score → enregistrement. Si l'offre ne contient aucune compétence reconnue → **422** avec message utile (au lieu d'un faux score 0).
+**Pourquoi des règles et pas seulement des embeddings ?** La similarité entre deux noms courts dit qu'ils parlent du même sujet, pas que l'un remplace l'autre (MySQL et PostgreSQL, Java et JavaScript). Les relations entre technologies connues sont donc écrites dans `data/relations.json`, vérifiables et modifiables.
 
-## Seuils (LOW=0,40 / HIGH=0,75 / MATCHED=0,60)
-Définis en haut de `match_service.py`. À **calibrer** sur le jeu de 20 CV annotés (rôle IA). Critère du dossier : CV très proche > 80, CV sans rapport < 30.
+**Où intervient le NLP ?** Pour les compétences **hors dictionnaire** (trouvées par le LLM) : embeddings multilingues `paraphrase-multilingual-MiniLM-L12-v2`, similarité cosinus ≥ 0,85 = synonyme (100 %), ≥ 0,65 = proche (40 %). Sans le modèle, seule l'égalité (ou l'inclusion des mots) compte.
 
-## Exemple (testé)
-CV : python, sql, docker, git. Offre : Python, SQL, Spark, Airflow, Docker → `matched = [python, sql, docker]`, `missing = [spark, airflow]`, score entre 0 et 100.
+## Poids et formule
+- Exigence : poids 1,0 pour la première citée, puis légère décroissance jusqu'à 0,7.
+- « Un plus / atout / apprécié » (détecté par `bonus_skills`) : poids 0,35.
+- **score = 100 × Σ(poids × couverture) / Σ poids** ; `breakdown` = même calcul par domaine.
+
+Le score mesure les **compétences techniques**, pas l'expérience ni les diplômes. L'app le dit, et signale un score « indicatif » quand l'offre contient moins de 3 compétences.
+
+## Cache et historique (`analysis_service.py`)
+- Même CV (mêmes compétences) + même offre = résultat immédiat.
+- Compétences modifiées → **nouvelle** analyse ; l'ancienne reste dans l'historique.
+- Analyse faite en mode dégradé → recalculée dès que le LLM est configuré.
+- `ENGINE` : à augmenter si la formule change, pour ignorer les anciens caches.
+- Offre sans aucune compétence reconnue → **422** avec un message utile (pas de faux score 0).
+
+## Tableau de bord (`GET /stats`)
+Nombre d'offres analysées, score moyen et meilleur score, 10 derniers scores, et les 5 compétences les plus souvent manquantes (chaque offre compte une fois).
+
+## Limites
+Les poids (1,0 / 0,7 / 0,35 / 40 %) sont des choix de conception, pas des valeurs apprises. Pour les valider : comparer les scores au classement d'un recruteur sur un jeu de CV annotés.
