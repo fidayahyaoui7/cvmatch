@@ -12,8 +12,8 @@ void main() {
           'name': 'spark',
           'importance': 0.8,
           'similarity': 0.41,
-          'best_cv_match': 'python'
-        }
+          'best_cv_match': 'python',
+        },
       ],
     });
     expect(r.score, 72.4);
