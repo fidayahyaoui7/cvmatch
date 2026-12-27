@@ -101,7 +101,8 @@
  ],
  "spring boot": [
   "spring boot",
-  "springboot"
+  "springboot",
+  "spring framework"
  ],
  "laravel": [
   "laravel"
@@ -118,7 +119,11 @@
  "rest api": [
   "rest api",
   "api rest",
-  "restful"
+  "restful",
+  "rest apis",
+  "apis rest",
+  "api restful",
+  "restful api"
  ],
  "graphql": [
   "graphql"
@@ -137,15 +142,23 @@
  ],
  "deep learning": [
   "deep learning",
-  "apprentissage profond"
+  "apprentissage profond",
+  "réseaux de neurones",
+  "reseaux de neurones",
+  "réseaux de neurones convolutifs",
+  "neural networks",
+  "cnn"
  ],
  "nlp": [
   "nlp",
-  "traitement automatique du langage"
+  "traitement automatique du langage",
+  "natural language processing",
+  "traitement du langage naturel"
  ],
  "llm": [
   "llm",
-  "large language model"
+  "large language model",
+  "large language models"
  ],
  "tensorflow": [
   "tensorflow"
@@ -165,7 +178,8 @@
  ],
  "spark": [
   "spark",
-  "pyspark"
+  "pyspark",
+  "apache spark"
  ],
  "hadoop": [
   "hadoop"
@@ -174,7 +188,8 @@
   "airflow"
  ],
  "kafka": [
-  "kafka"
+  "kafka",
+  "apache kafka"
  ],
  "power bi": [
   "power bi",
@@ -196,7 +211,9 @@
   "opencv"
  ],
  "excel": [
-  "excel"
+  "excel",
+  "microsoft excel",
+  "ms excel"
  ],
  "postgresql": [
   "postgresql",
@@ -314,5 +331,8 @@
   "cybersécurité",
   "securite informatique",
   "sécurité informatique"
+ ],
+ "keras": [
+  "keras"
  ]
 }

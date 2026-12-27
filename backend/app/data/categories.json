@@ -47,6 +47,7 @@
   "nlp",
   "llm",
   "tensorflow",
+  "keras",
   "pytorch",
   "scikit-learn",
   "pandas",
